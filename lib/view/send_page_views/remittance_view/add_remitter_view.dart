@@ -77,11 +77,6 @@ class _AddRemitterScreenState extends State<AddRemitterScreen> {
     _dateOfExpiryController.clear();
     _nameController.clear();
     _accountNameController.clear();
-    // final remitterProvider = Provider.of<RemitterProvider>(
-    //   context,
-    //   listen: false,
-    // );
-    // remitterProvider.clearState();
     super.dispose();
   }
 
@@ -91,499 +86,756 @@ class _AddRemitterScreenState extends State<AddRemitterScreen> {
     final remitterProvider = Provider.of<RemitterProvider>(context);
 
     return Scaffold(
+      backgroundColor: const Color(
+        0xFF1E88E5,
+      ), // Blue background like reference
       appBar: AppBar(
         title: const Text(
-          "Add Remitter",
-          style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.bold),
+          "Add remitter",
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+            fontSize: 18,
+          ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: theme.iconTheme.color),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+            onPressed: () {},
+          ),
+        ],
       ),
-      body:
-          remitterProvider.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : Padding(
-                padding: const EdgeInsets.all(16),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: ListView(
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: theme.primaryColor.withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          color: theme.cardColor,
-                        ),
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          value:
-                              [
-                                    'Self',
-                                    'Guardian',
-                                  ].contains(_remitterTypeController.text)
-                                  ? _remitterTypeController.text
-                                  : 'Self',
-                          items:
-                              ['Self', 'Guardian']
-                                  .map(
-                                    (String value) => DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8.0,
-                                        ),
-                                        child: Text(
-                                          value,
-                                          style: TextStyle(
-                                            color:
-                                                theme
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (newValue) {
-                            setState(() {
-                              _remitterTypeController.text = newValue!;
-                            });
-                          },
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            labelText: 'Remitter Type',
-                            labelStyle: TextStyle(color: theme.primaryColor),
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                            border: InputBorder.none,
-                            filled: true,
-                            fillColor: Colors.transparent,
-                          ),
-                          icon: Icon(
-                            Icons.arrow_drop_down,
-                            color: theme.primaryColor,
-                          ),
-                          dropdownColor: theme.cardColor,
-                        ),
-                      ),
-                      _buildField(
-                        "Remitter Name",
-                        _nameController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter remitter name';
-                          if (value.length < 3)
-                            return 'Name must be at least 3 characters';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "PAN Number",
-                        _panController,
-                        theme,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[A-Z0-9]'),
-                          ),
-                          LengthLimitingTextInputFormatter(10),
-                          UpperCaseTextFormatter(),
-                        ],
-                        validator: (value) {
-                          final pan = value?.trim() ?? '';
-                          if (pan.isEmpty) return 'Please enter PAN Number';
-                          if (pan.length != 10)
-                            return 'PAN must be 10 characters';
-                          if (!RegExp(
-                            r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
-                          ).hasMatch(pan))
-                            return 'Invalid PAN format';
-                          return null;
-                        },
-                        textCapitalization: TextCapitalization.characters,
-                      ),
-                      if (remitterProvider.panName != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(
-                            "PAN Name: ${remitterProvider.panName}",
-                            style: TextStyle(
-                              color: theme.primaryColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      _buildField(
-                        "Email",
-                        _emailController,
-                        theme,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter email';
-                          if (!value.contains('@'))
-                            return 'Invalid email address';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Mobile Number",
-                        _mobileController,
-                        theme,
-                        keyboardType: TextInputType.phone,
-                        validator: (value) {
-                          final mobile = value?.trim() ?? '';
-                          if (mobile.isEmpty)
-                            return 'Please enter mobile number';
-                          if (mobile.length != 10)
-                            return 'Mobile number must be 10 digits';
-                          if (!RegExp(r'^\d{10}$').hasMatch(mobile))
-                            return 'Mobile number must be 10 digits';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Address",
-                        _addressController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter address';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "City",
-                        _cityController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter city';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "State",
-                        _stateController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter state';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Country",
-                        _countryController,
-                        theme,
-                        inputFormatters: [UpperCaseTextFormatter()],
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter country';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "PIN Code",
-                        _pinController,
-                        theme,
-                        keyboardType: TextInputType.number,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter PIN code';
-                          if (!RegExp(r'^\d{6}$').hasMatch(value))
-                            return 'PIN code must be 6 digits';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Account Name",
-                        _accountNameController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter account name';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Account Number",
-                        _accountController,
-                        theme,
-                        keyboardType: TextInputType.number,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter account number';
-                          if (value.length < 8)
-                            return 'Account number must be at least 8 digits';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "IFSC Code",
-                        _ifscController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter IFSC code';
-                          if (value.length != 11)
-                            return 'IFSC code must be 11 characters';
-                          return null;
-                        },
-                      ),
-                      _buildField(
-                        "Passport Number",
-                        _passportNoController,
-                        theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter passport number';
-                          if (value.length < 6)
-                            return 'Passport number must be at least 6 characters';
-                          return null;
-                        },
-                      ),
-
-                      if (_remitterTypeController.text == 'Self') ...[
-                        _buildField(
-                          "Place of Issue",
-                          _placeOfIssueController,
-                          theme,
-                        ),
-                        _buildDateField(
-                          "Date of Issue",
-                          _dateOfIssueController,
-                          theme,
-                        ),
-                        _buildDateField(
-                          "Date of Expiry",
-                          _dateOfExpiryController,
-                          theme,
-                        ),
-                      ] else ...[
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: DropdownButtonFormField<String>(
-                            value:
-                                _relationshipController.text.isNotEmpty
-                                    ? _relationshipController.text
-                                    : null,
-                            items:
-                                [
-                                      "FATHER",
-                                      "STEP FATHER",
-                                      "MOTHER",
-                                      "STEP MOTHER",
-                                      "SON",
-                                      "STEP SON",
-                                      "SON'S WIFE",
-                                      "DAUGHTER",
-                                      "DAUGHTER'S HUSBAND",
-                                      "BROTHER",
-                                      "STEP BROTHER",
-                                      "SISTER",
-                                      "STEP SISTER",
-                                      "HUSBAND",
-                                      "WIFE",
-                                    ]
-                                    .map(
-                                      (String value) =>
-                                          DropdownMenuItem<String>(
-                                            value: value,
-                                            child: Text(value),
-                                          ),
-                                    )
-                                    .toList(),
-                            onChanged: (newValue) {
-                              setState(() {
-                                _relationshipController.text = newValue!;
-                              });
-                            },
-                            decoration: _dropdownDecoration(
-                              theme,
-                              'Relationship',
-                            ),
-                            validator:
-                                (value) =>
-                                    value == null || value.isEmpty
-                                        ? 'Please select Relationship'
-                                        : null,
-                          ),
-                        ),
-                        _buildField(
-                          "Traveler Full Name",
-                          _travellerFullNameController,
-                          theme,
-                        ),
-                        _buildField(
-                          "Student Place of Issue",
-                          _studentPlaceOfIssueController,
-                          theme,
-                        ),
-                        _buildDateField(
-                          "Student Date of Issue",
-                          _studentDateOfIssueController,
-                          theme,
-                        ),
-                        _buildDateField(
-                          "Student Date of Expiry",
-                          _studentDateOfExpiryController,
-                          theme,
-                        ),
-                        _buildField(
-                          "Student Address",
-                          _studentAddressController,
-                          theme,
-                        ),
-                        _buildField(
-                          "Aadhaar Number",
-                          _remitterAddressProofController,
-                          theme,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(12),
-                          ],
-                          validator: (value) {
-                            if (value == null || value.isEmpty)
-                              return 'Please enter Aadhaar Number';
-                            if (value.length != 12)
-                              return 'Aadhaar must be 12 digits';
-                            return null;
-                          },
-                        ),
-                      ],
-
-                      const SizedBox(height: 24),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: theme.primaryColor,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () async {
-                          final remitterProvider =
-                              Provider.of<RemitterProvider>(
-                                context,
-                                listen: false,
-                              );
-                          remitterProvider.clearState();
-                          if (_formKey.currentState!.validate()) {
-                            // If Guardian, passportNo is required
-                            if (_remitterTypeController.text == 'Guardian' &&
-                                _passportNoController.text.trim().isEmpty) {
-                              print(
-                                '[Remitter] Passport number is required for Guardian',
-                              );
-                              SnackBarUtils.showSnackBar(
-                                context,
-                                message:
-                                    'Passport number is required for Guardian',
-                                isError: true,
-                              );
-                              return;
-                            }
-                            // Set remitterAddressProof automatically
-                            String remitterAddressProof;
-                            if (_remitterTypeController.text == 'Self') {
-                              remitterAddressProof =
-                                  _passportNoController.text.trim();
-                            } else {
-                              remitterAddressProof =
-                                  _remitterAddressProofController.text.trim();
-                            }
-                            await remitterProvider.createRemitter(
-                              remitterType: _remitterTypeController.text,
-                              pan: _panController.text.trim(),
-                              accountNumber: _accountController.text.trim(),
-                              Ifsc: _ifscController.text.trim(),
-                              email: _emailController.text.trim(),
-                              mobile: _mobileController.text.trim(),
-                              address: _addressController.text.trim(),
-                              city: _cityController.text.trim(),
-                              state: _stateController.text.trim(),
-                              country: _countryController.text.trim(),
-                              pin: _pinController.text.trim(),
-                              remitterAddressProof: remitterAddressProof,
-                              placeOfIssue: _placeOfIssueController.text.trim(),
-                              dateOfIssue: _dateOfIssueController.text.trim(),
-                              dateOfExpiry: _dateOfExpiryController.text.trim(),
-                              relationship: _relationshipController.text.trim(),
-                              travellerFullName:
-                                  _travellerFullNameController.text.trim(),
-                              passportNo: _passportNoController.text.trim(),
-                              studentPlaceOfIssue:
-                                  _studentPlaceOfIssueController.text.trim(),
-                              studentDateOfIssue:
-                                  _studentDateOfIssueController.text.trim(),
-                              studentDateOfExpiry:
-                                  _studentDateOfExpiryController.text.trim(),
-                              studentAddress:
-                                  _studentAddressController.text.trim(),
-                            );
-
-                            if (remitterProvider.error != null) {
-                              SnackBarUtils.showSnackBar(
-                                context,
-                                message: "Error: ${remitterProvider.error}",
-                                isError: true,
-                              );
-                            } else {
-                              SnackBarUtils.showSnackBar(
-                                context,
-                                message: "Remitter added successfully",
-                              );
-                              Navigator.pop(context);
-                            }
-                          }
-                        },
-                        child: const Text(
-                          "Submit",
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
+      body: Column(
+        children: [
+          // Header section with information
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Add remitter",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: 8),
+                const Text(
+                  "Important note: If the student or traveller is making a payment from his or her own account, then choose Remitter as 'Self', but if a payment needs to be made through the account of the guardian, then choose Remitter as 'Guardian'.",
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Save button
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () async {
+                      final remitterProvider = Provider.of<RemitterProvider>(
+                        context,
+                        listen: false,
+                      );
+                      remitterProvider.clearState();
+                      if (_formKey.currentState!.validate()) {
+                        // If Guardian, passportNo is required
+                        if (_remitterTypeController.text == 'Guardian' &&
+                            _passportNoController.text.trim().isEmpty) {
+                          print(
+                            '[Remitter] Passport number is required for Guardian',
+                          );
+                          SnackBarUtils.showSnackBar(
+                            context,
+                            message: 'Passport number is required for Guardian',
+                            isError: true,
+                          );
+                          return;
+                        }
+                        // Set remitterAddressProof automatically
+                        String remitterAddressProof;
+                        if (_remitterTypeController.text == 'Self') {
+                          remitterAddressProof =
+                              _passportNoController.text.trim();
+                        } else {
+                          remitterAddressProof =
+                              _remitterAddressProofController.text.trim();
+                        }
+                        await remitterProvider.createRemitter(
+                          remitterType: _remitterTypeController.text,
+                          pan: _panController.text.trim(),
+                          accountNumber: _accountController.text.trim(),
+                          Ifsc: _ifscController.text.trim(),
+                          email: _emailController.text.trim(),
+                          mobile: _mobileController.text.trim(),
+                          address: _addressController.text.trim(),
+                          city: _cityController.text.trim(),
+                          state: _stateController.text.trim(),
+                          country: _countryController.text.trim(),
+                          pin: _pinController.text.trim(),
+                          remitterAddressProof: remitterAddressProof,
+                          placeOfIssue: _placeOfIssueController.text.trim(),
+                          dateOfIssue: _dateOfIssueController.text.trim(),
+                          dateOfExpiry: _dateOfExpiryController.text.trim(),
+                          relationship: _relationshipController.text.trim(),
+                          travellerFullName:
+                              _travellerFullNameController.text.trim(),
+                          passportNo: _passportNoController.text.trim(),
+                          studentPlaceOfIssue:
+                              _studentPlaceOfIssueController.text.trim(),
+                          studentDateOfIssue:
+                              _studentDateOfIssueController.text.trim(),
+                          studentDateOfExpiry:
+                              _studentDateOfExpiryController.text.trim(),
+                          studentAddress: _studentAddressController.text.trim(),
+                        );
+
+                        if (remitterProvider.error != null) {
+                          SnackBarUtils.showSnackBar(
+                            context,
+                            message: "Error: ${remitterProvider.error}",
+                            isError: true,
+                          );
+                        } else {
+                          SnackBarUtils.showSnackBar(
+                            context,
+                            message: "Remitter added successfully",
+                          );
+                          Navigator.pop(context);
+                        }
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF1E88E5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    child: const Text(
+                      "Save",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Form section with white background
+          Expanded(
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
               ),
+              child:
+                  remitterProvider.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Form(
+                          key: _formKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          child: ListView(
+                            children: [
+                              // Remitter Type Dropdown
+                              _buildDropdownField(
+                                "Remitter",
+                                _remitterTypeController.text,
+                                ['Self', 'Guardian'],
+                                (value) {
+                                  setState(() {
+                                    _remitterTypeController.text = value!;
+                                  });
+                                },
+                                isRequired: true,
+                              ),
+
+                              _buildTextField(
+                                "Remitter PAN",
+                                _panController,
+                                isRequired: true,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'[A-Z0-9]'),
+                                  ),
+                                  LengthLimitingTextInputFormatter(10),
+                                  UpperCaseTextFormatter(),
+                                ],
+                                validator: (value) {
+                                  final pan = value?.trim() ?? '';
+                                  if (pan.isEmpty)
+                                    return 'Please enter PAN Number';
+                                  if (pan.length != 10)
+                                    return 'PAN must be 10 characters';
+                                  if (!RegExp(
+                                    r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
+                                  ).hasMatch(pan))
+                                    return 'Invalid PAN format';
+                                  return null;
+                                },
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                              ),
+
+                              if (remitterProvider.panName != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Text(
+                                    "PAN Name: ${remitterProvider.panName}",
+                                    style: const TextStyle(
+                                      color: Color(0xFF1E88E5),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                              _buildTextField(
+                                "Remitter name",
+                                _nameController,
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter remitter name';
+                                  if (value.length < 3)
+                                    return 'Name must be at least 3 characters';
+                                  return null;
+                                },
+                              ),
+
+                              _buildDropdownField(
+                                "Remitter address proof",
+                                _remitterTypeController.text == 'Self'
+                                    ? "Passport"
+                                    : "Aadhaar",
+                                _remitterTypeController.text == 'Self'
+                                    ? ["Passport"]
+                                    : ["Aadhaar"],
+                                (value) {},
+                                isRequired: true,
+                              ),
+
+                              _buildTextField(
+                                "Remitter/traveller passport no",
+                                _passportNoController,
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter passport number';
+                                  if (value.length < 6)
+                                    return 'Passport number must be at least 6 characters';
+                                  return null;
+                                },
+                              ),
+
+                              if (_remitterTypeController.text == 'Self') ...[
+                                _buildTextField(
+                                  "Passport place of issue",
+                                  _placeOfIssueController,
+                                  isRequired: true,
+                                ),
+                                _buildDateField(
+                                  "Passport date of issue(dd-mm-yyyy)",
+                                  _dateOfIssueController,
+                                  isRequired: true,
+                                ),
+                                _buildDateField(
+                                  "Passport date of expiry(dd-mm-yyyy)",
+                                  _dateOfExpiryController,
+                                  isRequired: true,
+                                ),
+                              ] else ...[
+                                _buildDropdownField(
+                                  "Relationship",
+                                  _relationshipController.text.isEmpty
+                                      ? null
+                                      : _relationshipController.text,
+                                  [
+                                    "FATHER",
+                                    "STEP FATHER",
+                                    "MOTHER",
+                                    "STEP MOTHER",
+                                    "SON",
+                                    "STEP SON",
+                                    "SON'S WIFE",
+                                    "DAUGHTER",
+                                    "DAUGHTER'S HUSBAND",
+                                    "BROTHER",
+                                    "STEP BROTHER",
+                                    "SISTER",
+                                    "STEP SISTER",
+                                    "HUSBAND",
+                                    "WIFE",
+                                  ],
+                                  (value) {
+                                    setState(() {
+                                      _relationshipController.text = value!;
+                                    });
+                                  },
+                                  isRequired: true,
+                                ),
+                                _buildTextField(
+                                  "Traveler Full Name",
+                                  _travellerFullNameController,
+                                ),
+                                _buildTextField(
+                                  "Student Place of Issue",
+                                  _studentPlaceOfIssueController,
+                                ),
+                                _buildDateField(
+                                  "Student Date of Issue",
+                                  _studentDateOfIssueController,
+                                ),
+                                _buildDateField(
+                                  "Student Date of Expiry",
+                                  _studentDateOfExpiryController,
+                                ),
+                                _buildTextField(
+                                  "Student Address",
+                                  _studentAddressController,
+                                ),
+                                _buildTextField(
+                                  "Aadhaar Number",
+                                  _remitterAddressProofController,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(12),
+                                  ],
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty)
+                                      return 'Please enter Aadhaar Number';
+                                    if (value.length != 12)
+                                      return 'Aadhaar must be 12 digits';
+                                    return null;
+                                  },
+                                ),
+                              ],
+
+                              _buildTextField(
+                                "Mobile no",
+                                _mobileController,
+                                isRequired: true,
+                                keyboardType: TextInputType.phone,
+                                validator: (value) {
+                                  final mobile = value?.trim() ?? '';
+                                  if (mobile.isEmpty)
+                                    return 'Please enter mobile number';
+                                  if (mobile.length != 10)
+                                    return 'Mobile number must be 10 digits';
+                                  if (!RegExp(r'^\d{10}$').hasMatch(mobile))
+                                    return 'Mobile number must be 10 digits';
+                                  return null;
+                                },
+                              ),
+
+                              _buildTextField(
+                                "Email address",
+                                _emailController,
+                                isRequired: true,
+                                keyboardType: TextInputType.emailAddress,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter email';
+                                  if (!value.contains('@'))
+                                    return 'Invalid email address';
+                                  return null;
+                                },
+                              ),
+
+                              _buildTextField(
+                                "Remitter's address",
+                                _addressController,
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter address';
+                                  return null;
+                                },
+                              ),
+
+                              // Pin and City in same row
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      "Pin",
+                                      _pinController,
+                                      isRequired: true,
+                                      keyboardType: TextInputType.number,
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty)
+                                          return 'Please enter PIN code';
+                                        if (!RegExp(r'^\d{6}$').hasMatch(value))
+                                          return 'PIN code must be 6 digits';
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      "City",
+                                      _cityController,
+                                      isRequired: true,
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty)
+                                          return 'Please enter city';
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              // State and Country in same row
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildTextField(
+                                      "State",
+                                      _stateController,
+                                      isRequired: true,
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty)
+                                          return 'Please enter state';
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      "Country",
+                                      _countryController,
+                                      isRequired: true,
+                                      inputFormatters: [
+                                        UpperCaseTextFormatter(),
+                                      ],
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty)
+                                          return 'Please enter country';
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              _buildTextField(
+                                "Account number",
+                                _accountController,
+                                isRequired: true,
+                                keyboardType: TextInputType.number,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter account number';
+                                  if (value.length < 8)
+                                    return 'Account number must be at least 8 digits';
+                                  return null;
+                                },
+                              ),
+
+                              _buildTextField(
+                                "IFSC",
+                                _ifscController,
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter IFSC code';
+                                  if (value.length != 11)
+                                    return 'IFSC code must be 11 characters';
+                                  return null;
+                                },
+                              ),
+
+                              _buildTextField(
+                                "Account name",
+                                _accountNameController,
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter account name';
+                                  return null;
+                                },
+                              ),
+
+                              const SizedBox(height: 32),
+
+                              // Submit button
+                              SizedBox(
+                                width: double.infinity,
+                                child: TextButton(
+                                  onPressed: () async {
+                                    // Same submit logic as original
+                                    final remitterProvider =
+                                        Provider.of<RemitterProvider>(
+                                          context,
+                                          listen: false,
+                                        );
+                                    remitterProvider.clearState();
+                                    if (_formKey.currentState!.validate()) {
+                                      // If Guardian, passportNo is required
+                                      if (_remitterTypeController.text ==
+                                              'Guardian' &&
+                                          _passportNoController.text
+                                              .trim()
+                                              .isEmpty) {
+                                        print(
+                                          '[Remitter] Passport number is required for Guardian',
+                                        );
+                                        SnackBarUtils.showSnackBar(
+                                          context,
+                                          message:
+                                              'Passport number is required for Guardian',
+                                          isError: true,
+                                        );
+                                        return;
+                                      }
+                                      // Set remitterAddressProof automatically
+                                      String remitterAddressProof;
+                                      if (_remitterTypeController.text ==
+                                          'Self') {
+                                        remitterAddressProof =
+                                            _passportNoController.text.trim();
+                                      } else {
+                                        remitterAddressProof =
+                                            _remitterAddressProofController.text
+                                                .trim();
+                                      }
+                                      await remitterProvider.createRemitter(
+                                        remitterType:
+                                            _remitterTypeController.text,
+                                        pan: _panController.text.trim(),
+                                        accountNumber:
+                                            _accountController.text.trim(),
+                                        Ifsc: _ifscController.text.trim(),
+                                        email: _emailController.text.trim(),
+                                        mobile: _mobileController.text.trim(),
+                                        address: _addressController.text.trim(),
+                                        city: _cityController.text.trim(),
+                                        state: _stateController.text.trim(),
+                                        country: _countryController.text.trim(),
+                                        pin: _pinController.text.trim(),
+                                        remitterAddressProof:
+                                            remitterAddressProof,
+                                        placeOfIssue:
+                                            _placeOfIssueController.text.trim(),
+                                        dateOfIssue:
+                                            _dateOfIssueController.text.trim(),
+                                        dateOfExpiry:
+                                            _dateOfExpiryController.text.trim(),
+                                        relationship:
+                                            _relationshipController.text.trim(),
+                                        travellerFullName:
+                                            _travellerFullNameController.text
+                                                .trim(),
+                                        passportNo:
+                                            _passportNoController.text.trim(),
+                                        studentPlaceOfIssue:
+                                            _studentPlaceOfIssueController.text
+                                                .trim(),
+                                        studentDateOfIssue:
+                                            _studentDateOfIssueController.text
+                                                .trim(),
+                                        studentDateOfExpiry:
+                                            _studentDateOfExpiryController.text
+                                                .trim(),
+                                        studentAddress:
+                                            _studentAddressController.text
+                                                .trim(),
+                                      );
+
+                                      if (remitterProvider.error != null) {
+                                        SnackBarUtils.showSnackBar(
+                                          context,
+                                          message:
+                                              "Error: ${remitterProvider.error}",
+                                          isError: true,
+                                        );
+                                      } else {
+                                        SnackBarUtils.showSnackBar(
+                                          context,
+                                          message:
+                                              "Remitter added successfully",
+                                        );
+                                        Navigator.pop(context);
+                                      }
+                                    }
+                                  },
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: const Color(0xFF1E88E5),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    "Submit",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 24),
+                            ],
+                          ),
+                        ),
+                      ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller, {
+    bool isRequired = false,
+    List<TextInputFormatter>? inputFormatters,
+    String? Function(String?)? validator,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    TextInputType? keyboardType,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        validator: validator,
+        textCapitalization: textCapitalization,
+        style: const TextStyle(fontSize: 16, color: Colors.black87),
+        decoration: InputDecoration(
+          labelText: isRequired ? "$label *" : label,
+          labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF1E88E5), width: 2),
+          ),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDropdownField(
+    String label,
+    String? value,
+    List<String> items,
+    void Function(String?) onChanged, {
+    bool isRequired = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: DropdownButtonFormField<String>(
+        value: items.contains(value) ? value : null,
+        items:
+            items
+                .map(
+                  (String item) => DropdownMenuItem<String>(
+                    value: item,
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+        onChanged: onChanged,
+        validator:
+            isRequired
+                ? (value) =>
+                    value == null || value.isEmpty
+                        ? 'Please select $label'
+                        : null
+                : null,
+        decoration: InputDecoration(
+          labelText: isRequired ? "$label *" : label,
+          labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF1E88E5), width: 2),
+          ),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        ),
+        icon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+      ),
     );
   }
 
   Widget _buildDateField(
     String label,
-    TextEditingController controller,
-    ThemeData theme,
-  ) {
+    TextEditingController controller, {
+    bool isRequired = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
         readOnly: true,
+        style: const TextStyle(fontSize: 16, color: Colors.black87),
         decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: theme.primaryColor),
-          filled: true,
-          fillColor: theme.cardColor,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+          labelText: isRequired ? "$label *" : label,
+          labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
           ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF1E88E5), width: 2),
+          ),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
         ),
         onTap: () async {
           final DateTime? picked = await showDatePicker(
@@ -597,75 +849,24 @@ class _AddRemitterScreenState extends State<AddRemitterScreen> {
                 "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
           }
         },
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please select $label';
-          }
-          final now = DateTime.now();
-          final date = DateTime.tryParse(value);
-          if (date == null) return 'Invalid date';
-          if (label.contains('Issue') && date.isAfter(now)) {
-            return 'Date of Issue cannot be in the future';
-          }
-          if (label.contains('Expiry') && date.isBefore(now)) {
-            return 'Date of Expiry cannot be in the past';
-          }
-          return null;
-        },
-      ),
-    );
-  }
-
-  Widget _buildField(
-    String label,
-    TextEditingController controller,
-    ThemeData theme, {
-    List<TextInputFormatter>? inputFormatters,
-    String? Function(String?)? validator,
-    TextCapitalization textCapitalization = TextCapitalization.none,
-    TextInputType? keyboardType,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: theme.primaryColor.withOpacity(0.5),
-          width: 1.5,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        color: theme.cardColor,
-      ),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: theme.primaryColor),
-          border: InputBorder.none,
-          filled: true,
-          fillColor: Colors.transparent,
-        ),
-        inputFormatters: inputFormatters,
-        validator: validator,
-        textCapitalization: textCapitalization,
-      ),
-    );
-  }
-
-  InputDecoration _dropdownDecoration(ThemeData theme, String label) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: theme.primaryColor),
-      floatingLabelBehavior:
-          label == 'Remitter Type'
-              ? FloatingLabelBehavior.always
-              : FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: theme.cardColor,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
+        validator:
+            isRequired
+                ? (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select $label';
+                  }
+                  final now = DateTime.now();
+                  final date = DateTime.tryParse(value);
+                  if (date == null) return 'Invalid date';
+                  if (label.contains('Issue') && date.isAfter(now)) {
+                    return 'Date of Issue cannot be in the future';
+                  }
+                  if (label.contains('Expiry') && date.isBefore(now)) {
+                    return 'Date of Expiry cannot be in the past';
+                  }
+                  return null;
+                }
+                : null,
       ),
     );
   }

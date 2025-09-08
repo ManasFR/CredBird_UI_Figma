@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  video_player: ^2.9.2
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.2.2
   provider: ^6.1.2
@@ -49,6 +50,7 @@ flutter:
     - assets/mastercardLogo.png
     - assets/profile.png
     - assets/wallet.png
+    - assets/splash_screen.mp4
     - assets/secure.png
     - assets/remit.png
     - assets/bus.png

@@ -35,13 +35,6 @@ class _AddBeneficiaryPageState extends State<AddBeneficiaryPage> {
       beneficiaryProvider.clearState();
       beneficiaryProvider.loadCurrencyList();
     });
-    // Future.microtask(
-    //   () =>
-    //       Provider.of<BeneficiaryProvider>(
-    //         context,
-    //         listen: false,
-    //       ).loadCurrencyList(),
-    // );
   }
 
   @override
@@ -55,11 +48,6 @@ class _AddBeneficiaryPageState extends State<AddBeneficiaryPage> {
     _swiftCodeController.clear();
     _ibanBsbAbaController.clear();
     _addressController.clear();
-    // final beneficiaryProvider = Provider.of<BeneficiaryProvider>(
-    //   context,
-    //   listen: false,
-    // );
-    // beneficiaryProvider.clearState();
     super.dispose();
   }
 
@@ -69,312 +57,360 @@ class _AddBeneficiaryPageState extends State<AddBeneficiaryPage> {
     final viewModel = Provider.of<BeneficiaryProvider>(context);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: const Text(
           "Add Beneficiary",
-          style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            fontSize: 18,
+          ),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFF2196F3),
         elevation: 0,
-        iconTheme: IconThemeData(color: theme.iconTheme.color),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.more_vert, color: Colors.white),
+            onPressed: () {},
+          ),
+        ],
       ),
       body:
           viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: ListView(
-                    children: [
-                      _buildTextField(
-                        controller: _nameController,
-                        label: "Beneficiary Name",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter beneficiary name';
-                          if (value.length < 3)
-                            return 'Name must be at least 3 characters';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _addressController,
-                        label: "Address",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter address';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _accountNumberController,
-                        label: "Account Number",
-                        theme: theme,
-                        keyboardType: TextInputType.number,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter account number';
-                          if (value.length < 6)
-                            return 'Account number must be at least 6 digits';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _bankNameController,
-                        label: "Bank Name",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter bank name';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _bankAddressController,
-                        label: "Bank Address",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter bank address';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _swiftCodeController,
-                        label: "Swift Code",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter swift code';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _ibanBsbAbaController,
-                        label: "IBAN/BSB/ABA",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter IBAN/BSB/ABA';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _cityController,
-                        label: "City",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter city';
-                          return null;
-                        },
-                      ),
-                      _buildTextField(
-                        controller: _countryController,
-                        label: "Country",
-                        theme: theme,
-                        validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Please enter country';
-                          return null;
-                        },
-                      ),
-                      _buildDropdown(
-                        "Currency",
-                        viewModel.currencies,
-                        (val) => viewModel.selectedCurrencyId = val.toString(),
-                        theme,
-                        labelKey: "currency",
-                      ),
-                      const SizedBox(height: 32),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (_formKey.currentState!.validate()) {
-                              final beneficiary = Beneficiary(
-                                id:
-                                    DateTime.now().millisecondsSinceEpoch
-                                        .toString(),
-                                name: _nameController.text,
-                                city: _cityController.text,
-                                country: _countryController.text,
-                                accountNumber: _accountNumberController.text,
-                                bankName: _bankNameController.text,
-                                bankAddress: _bankAddressController.text,
-                                swiftCode: _swiftCodeController.text,
-                                ibanBsbAba: _ibanBsbAbaController.text,
-                                branchName: '',
-                                address: _bankAddressController.text,
-                                isInternational: true,
-                              );
-
-                              await viewModel.addBeneficiary(
-                                beneficiary,
-                                viewModel.selectedCurrencyId!,
-                              );
-
-                              if (viewModel.error == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      "${_nameController.text} added as beneficiary",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    backgroundColor: Colors.green,
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                                Navigator.pop(context);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      "Failed: ${viewModel.error}",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            backgroundColor: theme.primaryColor,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+              : Column(
+                children: [
+                  // Header section
+                  Container(
+                    width: double.infinity,
+                    color: Colors.white,
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Add beneficiary",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2196F3),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Text(
-                            "Save Beneficiary",
+                            "Save",
                             style: TextStyle(
-                              fontFamily: 'Roboto',
-                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required ThemeData theme,
-    TextInputType keyboardType = TextInputType.text,
-    String? Function(String?)? validator,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: theme.primaryColor.withOpacity(0.5),
-          width: 1.5,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        color: theme.cardColor,
-      ),
-      child: TextFormField(
-        controller: controller,
-        style: TextStyle(color: theme.textTheme.bodyLarge?.color),
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: theme.primaryColor),
-          floatingLabelBehavior:
-              label == "Beneficiary's Full Name"
-                  ? FloatingLabelBehavior.always
-                  : FloatingLabelBehavior.auto,
-          hintText:
-              label == "Beneficiary's Full Name"
-                  ? "Enter full name as per bank records"
-                  : null,
-          border: InputBorder.none,
-          filled: true,
-          fillColor: Colors.transparent,
-        ),
-        validator: validator,
-      ),
-    );
-  }
-
-  Widget _buildDropdown(
-    String label,
-    List<Map<String, dynamic>> items,
-    void Function(dynamic) onChanged,
-    ThemeData theme, {
-    String labelKey = 'name',
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: theme.primaryColor.withOpacity(0.5),
-          width: 1.5,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        color: theme.cardColor,
-      ),
-      child: DropdownButtonFormField(
-        isExpanded: true,
-        value:
-            label == "Currency"
-                ? Provider.of<BeneficiaryProvider>(
-                  context,
-                  listen: false,
-                ).selectedCurrencyId
-                : null,
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
-          labelText: label,
-          labelStyle: TextStyle(color: theme.primaryColor),
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          border: InputBorder.none,
-          filled: true,
-          fillColor: Colors.transparent,
-        ),
-        icon: Icon(Icons.arrow_drop_down, color: theme.primaryColor),
-        dropdownColor: theme.cardColor,
-        items:
-            items
-                .map(
-                  (item) => DropdownMenuItem(
-                    value: item['_id'],
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        item[labelKey],
-                        style: TextStyle(
-                          color: theme.textTheme.bodyLarge?.color,
-                          fontSize: 16,
+                  // Form section
+                  Expanded(
+                    child: Container(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Form(
+                          key: _formKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          child: ListView(
+                            children: [
+                              _buildModernTextField(
+                                controller: _nameController,
+                                label: "Beneficiary account name",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter beneficiary name';
+                                  if (value.length < 3)
+                                    return 'Name must be at least 3 characters';
+                                  return null;
+                                },
+                              ),
+                              _buildModernDropdown(
+                                "Select currency",
+                                viewModel.currencies,
+                                (val) =>
+                                    viewModel.selectedCurrencyId =
+                                        val.toString(),
+                                labelKey: "currency",
+                                isRequired: true,
+                              ),
+                              _buildModernTextField(
+                                controller: _addressController,
+                                label: "Beneficiary address",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter address';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _countryController,
+                                label: "Beneficiary country",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter country';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _ibanBsbAbaController,
+                                label: "Beneficiary Ac no./IBAN code",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter IBAN/BSB/ABA';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _bankNameController,
+                                label: "Beneficiary bank name",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter bank name';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _bankAddressController,
+                                label: "Beneficiary bank address",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter bank address';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _swiftCodeController,
+                                label: "SWIFT code",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter swift code';
+                                  return null;
+                                },
+                              ),
+                              _buildModernTextField(
+                                controller: _cityController,
+                                label: "BEN BORT SORT/BSB/ABA/TRANSIT",
+                                isRequired: true,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty)
+                                    return 'Please enter city';
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 40),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                )
-                .toList(),
-        onChanged: onChanged,
-        validator: (value) => value == null ? 'Please select $label' : null,
+                ],
+              ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          if (_formKey.currentState!.validate()) {
+            final beneficiary = Beneficiary(
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              name: _nameController.text,
+              city: _cityController.text,
+              country: _countryController.text,
+              accountNumber: _accountNumberController.text,
+              bankName: _bankNameController.text,
+              bankAddress: _bankAddressController.text,
+              swiftCode: _swiftCodeController.text,
+              ibanBsbAba: _ibanBsbAbaController.text,
+              branchName: '',
+              address: _bankAddressController.text,
+              isInternational: true,
+            );
+
+            await viewModel.addBeneficiary(
+              beneficiary,
+              viewModel.selectedCurrencyId!,
+            );
+
+            if (viewModel.error == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    "${_nameController.text} added as beneficiary",
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  backgroundColor: Colors.green,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              Navigator.pop(context);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    "Failed: ${viewModel.error}",
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  backgroundColor: Colors.red,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          }
+        },
+        backgroundColor: const Color(0xFF2196F3),
+        child: const Icon(Icons.check, color: Colors.white),
+      ),
+    );
+  }
+
+  Widget _buildModernTextField({
+    required TextEditingController controller,
+    required String label,
+    required bool isRequired,
+    TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RichText(
+            text: TextSpan(
+              text: label,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+              children: [
+                if (isRequired)
+                  const TextSpan(
+                    text: '*',
+                    style: TextStyle(color: Colors.red, fontSize: 14),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+              ),
+            ),
+            child: TextFormField(
+              controller: controller,
+              keyboardType: keyboardType,
+              style: const TextStyle(fontSize: 16, color: Colors.black87),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                isDense: true,
+              ),
+              validator: validator,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernDropdown(
+    String label,
+    List<Map<String, dynamic>> items,
+    void Function(dynamic) onChanged, {
+    String labelKey = 'name',
+    required bool isRequired,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RichText(
+            text: TextSpan(
+              text: label,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+              children: [
+                if (isRequired)
+                  const TextSpan(
+                    text: '*',
+                    style: TextStyle(color: Colors.red, fontSize: 14),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+              ),
+            ),
+            child: DropdownButtonFormField(
+              isExpanded: true,
+              value:
+                  Provider.of<BeneficiaryProvider>(
+                    context,
+                    listen: false,
+                  ).selectedCurrencyId,
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                isDense: true,
+              ),
+              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+              style: const TextStyle(fontSize: 16, color: Colors.black87),
+              items:
+                  items
+                      .map(
+                        (item) => DropdownMenuItem(
+                          value: item['_id'],
+                          child: Text(item[labelKey]),
+                        ),
+                      )
+                      .toList(),
+              onChanged: onChanged,
+              validator:
+                  (value) => value == null ? 'Please select $label' : null,
+            ),
+          ),
+        ],
       ),
     );
   }

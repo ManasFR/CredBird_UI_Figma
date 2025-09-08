@@ -180,10 +180,7 @@ class _HomePageViewState extends State<HomePageView>
                       children: [
                         const Text(
                           "Fee dropped. Only for a limited time!",
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         const SizedBox(height: 8),
                         const Text(
@@ -279,10 +276,11 @@ class _HomePageViewState extends State<HomePageView>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ChangeNotifierProvider(
-                                create: (_) => SendMoneyViewModel(),
-                                child: const SendPageView(),
-                              ),
+                              builder:
+                                  (context) => ChangeNotifierProvider(
+                                    create: (_) => SendMoneyViewModel(),
+                                    child: const SendPageView(),
+                                  ),
                             ),
                           );
                         },
@@ -295,10 +293,12 @@ class _HomePageViewState extends State<HomePageView>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ChangeNotifierProvider(
-                                create: (_) => InternationalTouristViewModel(),
-                                child: const InternationalTouristView(),
-                              ),
+                              builder:
+                                  (context) => ChangeNotifierProvider(
+                                    create:
+                                        (_) => InternationalTouristViewModel(),
+                                    child: const InternationalTouristView(),
+                                  ),
                             ),
                           );
                         },
@@ -311,10 +311,11 @@ class _HomePageViewState extends State<HomePageView>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ChangeNotifierProvider(
-                                create: (_) => CardViewModel(),
-                                child: const CardView(),
-                              ),
+                              builder:
+                                  (context) => ChangeNotifierProvider(
+                                    create: (_) => CardViewModel(),
+                                    child: const CardView(),
+                                  ),
                             ),
                           );
                         },
@@ -442,11 +443,7 @@ class _HomePageViewState extends State<HomePageView>
               color: color.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 24,
-            ),
+            child: Icon(icon, color: color, size: 24),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -521,11 +518,7 @@ class _HomePageViewState extends State<HomePageView>
                       color: Colors.white.withOpacity(0.5),
                       borderRadius: BorderRadius.circular(15),
                     ),
-                    child: Icon(
-                      Icons.fastfood,
-                      color: textColor,
-                      size: 16,
-                    ),
+                    child: Icon(Icons.fastfood, color: textColor, size: 16),
                   ),
                 ),
               ],
@@ -608,10 +601,11 @@ class _HomePageViewState extends State<HomePageView>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ChangeNotifierProvider(
-                            create: (_) => CardViewModel(),
-                            child: const CardView(),
-                          ),
+                          builder:
+                              (context) => ChangeNotifierProvider(
+                                create: (_) => CardViewModel(),
+                                child: const CardView(),
+                              ),
                         ),
                       );
                     },
@@ -712,12 +706,14 @@ class _HomePageViewState extends State<HomePageView>
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ChangeNotifierProvider(
-                        create: (_) => TransactionViewModel(
-                          TransactionRepository(),
-                        ),
-                        child: TransactionScreenView(),
-                      ),
+                      builder:
+                          (context) => ChangeNotifierProvider(
+                            create:
+                                (_) => TransactionViewModel(
+                                  TransactionRepository(),
+                                ),
+                            child: TransactionScreenView(),
+                          ),
                     ),
                   );
                 },

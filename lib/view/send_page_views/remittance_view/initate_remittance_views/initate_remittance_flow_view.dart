@@ -53,12 +53,34 @@ class _RemittanceFlowState extends State<RemittanceFlow> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          "Add New Remittance Transaction",
-          style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.bold),
+          "Add remitter",
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w500,
+            fontSize: 18,
+            color: Colors.white,
+          ),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFF1E88E5),
         elevation: 0,
-        iconTheme: IconThemeData(color: theme.iconTheme.color),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+            onPressed: () {},
+          ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -115,6 +137,77 @@ class _RemittanceFlowState extends State<RemittanceFlow> {
     );
   }
 
+  Widget _buildCustomStepIndicator() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Row(
+        children: [
+          _buildStepCircle(0, "1", "Transaction\ndetails"),
+          _buildStepLine(0),
+          _buildStepCircle(1, "2", "LRS\nInformations"),
+          _buildStepLine(1),
+          _buildStepCircle(2, "3", "Invoice\ndetails"),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepCircle(int stepIndex, String stepNumber, String stepTitle) {
+    bool isActive = _currentStep >= stepIndex;
+    bool isCurrent = _currentStep == stepIndex;
+
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isActive ? const Color(0xFF1E88E5) : Colors.grey[300],
+              border:
+                  isCurrent
+                      ? Border.all(color: const Color(0xFF1E88E5), width: 2)
+                      : null,
+            ),
+            child: Center(
+              child: Text(
+                stepNumber,
+                style: TextStyle(
+                  color: isActive ? Colors.white : Colors.grey[600],
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            stepTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: isActive ? const Color(0xFF1E88E5) : Colors.grey[600],
+              fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepLine(int stepIndex) {
+    bool isCompleted = _currentStep > stepIndex;
+
+    return Expanded(
+      child: Container(
+        height: 2,
+        margin: const EdgeInsets.only(bottom: 30),
+        color: isCompleted ? const Color(0xFF1E88E5) : Colors.grey[300],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_kycCheckComplete) {
@@ -128,114 +221,121 @@ class _RemittanceFlowState extends State<RemittanceFlow> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          "Add New Remittance Transaction",
-          style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: Theme.of(context).iconTheme.color),
-      ),
-      body: Column(
-        children: [
-          Stepper(
-            currentStep: _currentStep,
-            onStepContinue: () {
-              if (_currentStep < 2) {
-                setState(() {
-                  _currentStep++;
-                });
-                _pageController.nextPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.ease,
-                );
-              }
-            },
-            onStepCancel: () {
-              if (_currentStep > 0) {
-                setState(() {
-                  _currentStep--;
-                });
-                _pageController.previousPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.ease,
-                );
-              }
-            },
-            steps: [
-              Step(
-                title: const Text('Transaction Details'),
-                content: const SizedBox.shrink(),
-                isActive: _currentStep >= 0,
-              ),
-              Step(
-                title: const Text('LRS Information'),
-                content: const SizedBox.shrink(),
-                isActive: _currentStep >= 1,
-              ),
-              Step(
-                title: const Text('Invoice Details'),
-                content: const SizedBox.shrink(),
-                isActive: _currentStep >= 2,
-              ),
-            ],
+          "Add remitter",
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w500,
+            fontSize: 18,
+            color: Colors.white,
           ),
-          Expanded(
-            child: PageView(
-              controller: _pageController,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                TransactionDetailsStep(
-                  onContinue: () {
-                    setState(() {
-                      _currentStep++;
-                    });
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  },
-                ),
-                LRSInformationStep(
-                  onContinue: () async {
-                    final lrsProvider = Provider.of<SendMoneyViewModel>(
-                      context,
-                      listen: false,
-                    );
-                    lastInvoiceData = await lrsProvider.getData();
-                    setState(() {
-                      _currentStep++;
-                    });
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  },
-                  onBack: () {
-                    setState(() {
-                      _currentStep--;
-                    });
-                    _pageController.previousPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  },
-                ),
-                InvoiceDetailsStep(
-                  lastInvoiceData: lastInvoiceData,
-                  onBack: () {
-                    setState(() {
-                      _currentStep--;
-                    });
-                    _pageController.previousPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  },
-                ),
-              ],
-            ),
+        ),
+        backgroundColor: const Color(0xFF1E88E5),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+            onPressed: () {},
           ),
         ],
+      ),
+      body: Container(
+        color: Colors.grey[100],
+        child: Column(
+          children: [
+            // Custom Step Indicator
+            Container(
+              color: Colors.white,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: Text(
+                      "Add remitter",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                  _buildCustomStepIndicator(),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+
+            // Page Content
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  TransactionDetailsStep(
+                    onContinue: () {
+                      setState(() {
+                        _currentStep++;
+                      });
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    },
+                  ),
+                  LRSInformationStep(
+                    onContinue: () async {
+                      final lrsProvider = Provider.of<SendMoneyViewModel>(
+                        context,
+                        listen: false,
+                      );
+                      lastInvoiceData = await lrsProvider.getData();
+                      setState(() {
+                        _currentStep++;
+                      });
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    },
+                    onBack: () {
+                      setState(() {
+                        _currentStep--;
+                      });
+                      _pageController.previousPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    },
+                  ),
+                  InvoiceDetailsStep(
+                    lastInvoiceData: lastInvoiceData,
+                    onBack: () {
+                      setState(() {
+                        _currentStep--;
+                      });
+                      _pageController.previousPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

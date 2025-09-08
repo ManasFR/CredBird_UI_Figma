@@ -65,81 +65,114 @@ class _InvoiceDetailsStepState extends State<InvoiceDetailsStep> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            "Fill details in below form.",
+            "Fill details in below invoice form",
             style: TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 8),
-          const Text(
-            "For Overseas Education Remittance, instead of Invoice No. you may use Student ID No., Application No. or Person No., etc.",
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white, // 👈 full white background
+              border: Border.all(color: Colors.red, width: 1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Text(
+              "Important note: For overseas education remittance, instead of Invoice No. you may use student id no., Application No. or Person no., etc.",
+              style: TextStyle(fontSize: 14, color: Color(0xFFD32F2F)),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
             elevation: 2,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     "Invoice detail form",
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     enabled: isEditable,
                     controller: _invoiceIdController,
-                    decoration: const InputDecoration(
-                      labelText: "Select Invoice Number*",
+                    decoration: InputDecoration(
+                      labelText: "Select invoice number *",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                        borderSide: BorderSide(color: Colors.blue, width: 2.0),
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[100],
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     enabled: isEditable,
                     controller: _totalAmountController,
-                    decoration: const InputDecoration(
-                      labelText: "Invoice FX Amt*",
+                    decoration: InputDecoration(
+                      labelText: "Invoice FX Amt *",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                        borderSide: BorderSide(color: Colors.blue, width: 2.0),
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[100],
                     ),
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _transferAmountController,
-                    decoration: const InputDecoration(
-                      labelText: "Transfer Amt*",
+                    decoration: InputDecoration(
+                      labelText: "Transfer Amt *",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                        borderSide: BorderSide(color: Colors.blue, width: 2.0),
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[100],
                     ),
                     keyboardType: TextInputType.number,
                   ),
                   if (widget.lastInvoiceData['remainingAmount'] != 0)
-                    Text(
-                      "You can request upto ${widget.lastInvoiceData['remainingAmount']}",
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(
+                        "You can request upto ${widget.lastInvoiceData['remainingAmount']}",
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
                     ),
                   const SizedBox(height: 12),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme["buttonHighlight"],
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 26,
-                        vertical: 10,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: _addInvoice,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.add, color: Colors.white),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Add Invoice",
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: theme["backgroundColor"],
-                          ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: _addInvoice,
+                      icon: const Icon(Icons.add),
+                      label: const Text("+ Add Invoice"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -174,15 +207,21 @@ class _InvoiceDetailsStepState extends State<InvoiceDetailsStep> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _educationDeclarationNumberController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: "Education Declaration Number*",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _educationDeclarationAmountController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: "Education Declaration Amount*",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
                         ),
                         keyboardType: TextInputType.number,
                       ),
@@ -219,33 +258,24 @@ class _InvoiceDetailsStepState extends State<InvoiceDetailsStep> {
             ),
           const SizedBox(height: 24),
           Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: theme["buttonHighlight"],
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   onPressed: widget.onBack,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Back",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: theme["backgroundColor"],
-                        ),
-                      ),
-                    ],
+                  child: const Text(
+                    "Back",
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -253,13 +283,14 @@ class _InvoiceDetailsStepState extends State<InvoiceDetailsStep> {
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: theme["buttonHighlight"],
+                    backgroundColor: Colors.blue[50],
+                    foregroundColor: Colors.blue,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 26,
+                      horizontal: 20,
                       vertical: 12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   onPressed:
@@ -311,18 +342,9 @@ class _InvoiceDetailsStepState extends State<InvoiceDetailsStep> {
 
                             viewModel.createRemittanceTransaction(context);
                           },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Create Transaction",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: theme["backgroundColor"],
-                        ),
-                      ),
-                    ],
+                  child: const Text(
+                    "Create Transaction",
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

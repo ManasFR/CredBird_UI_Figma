@@ -42,11 +42,11 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     final usageProvider = Provider.of<UsageProvider>(context, listen: false);
     final authViewModel = Provider.of<AuthViewModel>(context, listen: false);
-    
+
     // Check if user has a temporary token (OTP verified but registration not completed)
     final prefs = await SharedPreferences.getInstance();
     final tempToken = prefs.getString('tempToken');
-    
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(

@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:credbird/viewmodel/send_page_viewmodels/document_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import '../../../../viewmodel/home_page_viewmodels/transaction_view_model.dart';
 import '../../../initial_views/splash_screen_view.dart';
 
@@ -50,7 +49,6 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
       type: FileType.custom,
       allowedExtensions: ['pdf'],
     );
-
     if (result != null && result.files.single.path != null) {
       final file = File(result.files.single.path!);
       setState(() {
@@ -69,12 +67,11 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
 
   Future<void> _submitDocuments() async {
     if (_docVM.requiredDocuments.isEmpty) return;
-
     setState(() {
       _isSubmitting = true;
     });
 
-    // Only upload files for rejected or missing documents
+    // Upload selected PDFs only for rejected/pending docs
     for (var entry in _selectedFilesMap.entries) {
       final doc = _docVM.requiredDocuments.firstWhere(
         (d) => d['id'] == entry.key,
@@ -94,7 +91,7 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
       }
     }
 
-    // Only require rejected documents
+    // Check missing rejected required docs
     final missingRequiredDocs =
         _docVM.requiredDocuments.where((doc) {
           final status = (doc['status'] ?? '').toString().toUpperCase();
@@ -148,27 +145,22 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
           documents: documents,
           isDraft: true,
         );
-
         final esignResponse = await _docVM.startESignProcess(
           transactionId: widget.transactionId,
           callBackUrl: "https://credbird.co",
         );
-
         if (esignResponse['success'] == true) {
           setState(() {
             _eSignClientId = esignResponse['data']['client_id'];
             _eSignUrl = esignResponse['data']['url'];
             _docVM.setESignInProgress(true);
           });
-
           if (_eSignUrl != null) {
             if (await canLaunchUrl(Uri.parse(_eSignUrl!))) {
               await launchUrl(
                 Uri.parse(_eSignUrl!),
                 mode: LaunchMode.externalApplication,
               );
-            } else {
-              throw 'Could not launch $_eSignUrl';
             }
           }
         }
@@ -192,10 +184,8 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
 
   Future<void> _checkESignStatus() async {
     if (_eSignClientId == null) return;
-
     try {
       await _docVM.checkESignStatus(_eSignClientId!);
-
       if (_docVM.eSignStatus?['data'].toString().toLowerCase() ==
           "esign_completed") {
         final documents =
@@ -210,12 +200,10 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
                 })
                 .where((d) => d['documentUrl']!.isNotEmpty)
                 .toList();
-
         await _docVM.completeESignFlow(
           transactionId: widget.transactionId,
           documents: documents,
         );
-
         _showValidationPopupAndNavigate();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -248,15 +236,7 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
             actions: [
               TextButton(
                 onPressed: () {
-                  // await context.read<TransactionViewModel>().loadTransactions();
                   Navigator.of(context).popUntil((route) => route.isFirst);
-                  // Navigator.pushAndRemoveUntil(
-                  //   context,
-                  //   MaterialPageRoute(
-                  //     builder: (context) => const SplashScreen(),
-                  //   ),
-                  //   (Route<dynamic> route) => false,
-                  // );
                 },
                 child: const Text("OK"),
               ),
@@ -269,7 +249,13 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
   Widget build(BuildContext context) {
     final theme = Provider.of<ThemeProvider>(context).themeConfig;
     return Scaffold(
-      appBar: AppBar(title: const Text("Upload Documents")),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text("Upload Documents"),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
+      ),
       body: Stack(
         children: [
           Consumer<DocumentViewModel>(
@@ -277,59 +263,65 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
               if (vm.isLoading && vm.requiredDocuments.isEmpty) {
                 return const Center(child: CircularProgressIndicator());
               }
-
               return Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: theme["buttonHighlight"],
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 26,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 26,
+                            vertical: 12,
                           ),
-                          onPressed: () async {
-                            try {
-                              await vm.downloadFormA2(widget.transactionId);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    "Form A2 downloaded successfully.",
-                                  ),
-                                ),
-                              );
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Error: ${e.toString()}"),
-                                ),
-                              );
-                            }
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.download, color: Colors.white),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Download A2 Form",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme["backgroundColor"],
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () async {
+                          try {
+                            await vm.downloadFormA2(widget.transactionId);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  "Form A2 downloaded successfully.",
                                 ),
                               ),
-                            ],
+                            );
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text("Error: ${e.toString()}")),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.download, color: Colors.white),
+                        label: const Text(
+                          "Download A2 Form",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
                           ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.red[50],
+                        border: Border.all(color: Colors.red, width: 1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Text(
+                        "Important note: All documents must be self-attested and stamped (applicable for entities) before uploading. Failure to comply may result in rejection.",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFFD32F2F),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -368,6 +360,11 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
                                   final canUpload = isRejected || isPending;
 
                                   return Card(
+                                    color: Colors.white,
+                                    elevation: 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                     child: ListTile(
                                       title: Text(doc['label']),
                                       subtitle: Column(
@@ -406,9 +403,7 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
                                             ),
                                         ],
                                       ),
-                                      trailing: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
+                                      trailing:
                                           isUploaded && !isRejected
                                               ? ElevatedButton.icon(
                                                 onPressed: null,
@@ -437,11 +432,9 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
                                                 label: Text(
                                                   isSelected
                                                       ? "Change"
-                                                      : "Select",
+                                                      : "Upload",
                                                 ),
                                               ),
-                                        ],
-                                      ),
                                     ),
                                   );
                                 },
@@ -454,7 +447,7 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
                             (val) =>
                                 setState(() => _consentGiven = val ?? false),
                         title: const Text(
-                          "I consent to the use of my Aaadhar details for e-sign purposes.",
+                          "I consent to the use of my Aadhaar details for e-sign purposes.",
                         ),
                       ),
                     const SizedBox(height: 16),
@@ -502,32 +495,23 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton(
+            child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 26,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               onPressed: _checkESignStatus,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.refresh, color: Colors.white),
-                  const SizedBox(width: 8),
-                  const Text(
-                    "Check E-Sign Status",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              label: const Text(
+                "Check E-Sign Status",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -546,32 +530,25 @@ class _UploadDocumentsViewState extends State<UploadDocumentsView> {
         ],
       );
     }
-
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: theme["buttonHighlight"],
-          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
+          backgroundColor: Colors.blue,
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
         onPressed: _submitDocuments,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.done, color: Colors.white),
-            const SizedBox(width: 8),
-            Text(
-              widget.esign ? "Start E-Sign Flow" : "Submit Documents",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: theme["backgroundColor"],
-              ),
-            ),
-          ],
+        icon: const Icon(Icons.done, color: Colors.white),
+        label: Text(
+          widget.esign ? "Start E-Sign Flow" : "Submit Documents",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
       ),
     );
